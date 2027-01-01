@@ -3,7 +3,7 @@
 const SERIES=[
  {n:1,t:'First 6 commands',d:'whoami, pwd, ls -a, hostname, date, uname -a',live:true,cmds:[['whoami','The user you are logged in as'],['pwd','The folder you are in'],['ls -a','All files, even the hidden ones'],['hostname','The name of the machine'],['date','Date, time and time zone'],['uname -a','Linux kernel and processor type']]},
  {n:2,t:'Folder map',d:'/etc, /var/log, /home, /bin, /tmp and paths',live:true,cmds:[["cd /etc", "Where are the settings?"], ["ls /var/log", "Where are the logs?"], ["cd /home", "Where are users’ files?"], ["ls /bin", "Where are the basic commands?"], ["cd /tmp", "Where does scratch data go?"], ["cd ..", "How do I go one step back?"], ["cd ~", "How do I get home?"], ["cd ./docs", "What is a relative path?"], ["history", "What did I type before?"], ["clear", "Too much on screen?"]]},
- {n:3,t:'File commands',d:'Create, copy, move, read and delete files'},
+ {n:3,t:'File commands',d:'Create, copy, move, read and delete files',live:true,cmds:[["mkdir -p app/logs", "How do I make folders inside folders?"], ["touch env.txt", "How do I make an empty file?"], ["nano env.txt", "How do I edit it?"], ["cp -r app backup", "How do I copy a folder?"], ["mv env.txt config.txt", "How do I rename or move?"], ["cat config.txt", "What is in this file?"], ["less .bashrc", "How do I read a long file?"], ["pwd", "Before deleting: where am I?"], ["ls backup", "Before deleting: what is inside?"], ["rm -r backup", "How do I delete a folder?"]]},
  {n:4,t:'Logs and pipes',d:'Find the one error in a giant log'},
  {n:5,t:'Permissions',d:'Users, groups, chmod, chown and 777'},
  {n:6,t:'Packages and PATH',d:'Install tools, fix "command not found"'},
