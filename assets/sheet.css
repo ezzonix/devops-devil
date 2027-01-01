@@ -6,3 +6,7 @@
 @media(max-width:760px){#all-linux summary,#all-linux .off{gap:10px}#all-linux b{font-size:25px}#all-linux td:first-child{width:auto;padding-top:12px}}
 @media print{#all-linux .off,#all-linux .row{display:none}#all-linux details{border-color:#bbb}}
 .step .soon{opacity:.45}
+/* long commands wrap on phones */
+.play>*,.cmd,.cmds>*{min-width:0}.goal li span:first-child{min-width:0;overflow-wrap:anywhere;line-height:1.4}.goal li{gap:10px}td code{white-space:normal;overflow-wrap:anywhere}.cmd h3{overflow-wrap:anywhere}
+body:not([data-ep="1"]) .goal{display:block}#all-linux td{overflow-wrap:anywhere}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.cmds{grid-template-columns:minmax(0,1fr)}}
