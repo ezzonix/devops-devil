@@ -27,6 +27,10 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.set
 if($('.tabs')){const u=navigator.userAgent,k=/Macintosh/.test(u)?'mac':/Linux|X11/.test(u)&&!/Android/.test(u)?'lin':'win';$(`[data-p=${k}]`).click()}
 $$('[data-print]').forEach(b=>b.onclick=()=>print());
 if(here){const l=document.createElement('link');l.rel='stylesheet';l.href=`${root}/assets/sheet.css`;document.head.append(l)}
+// short explanation of every topic: each episode folder has a topics.js that calls topics([...])
+function topics(T){const s=document.createElement('section');s.id='topics';s.innerHTML=`<div class="w"><h2>In short</h2><div class="tps">${T.map(t=>`<div><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('')}</div></div>`;$('main').prepend(s);
+ const n=$('.sheet .note');if(n)n.insertAdjacentHTML('afterend',`<div class="why">${T.map(t=>`<p><b>${t[0]}</b> ${t[1]}</p>`).join('')}</div>`)}
+if(here){const s=document.createElement('script');s.src='topics.js';document.body.append(s)}
 const page=e=>`${root}/episode-${String(e.n).padStart(2,'0')}/`;
 // bottom of every episode page: previous, all of Linux, next
 if(here){const step=(n,back)=>{const e=SERIES[n-1];if(!e)return'';const t=back?`\u2190 Episode ${n}`:`Episode ${n} \u2192`;return e.live?`<a class="btn o" href="${page(e)}">${t}</a>`:`<span class="btn o soon">${t} soon</span>`};

@@ -10,3 +10,8 @@
 .play>*,.cmd,.cmds>*{min-width:0}.goal li span:first-child{min-width:0;overflow-wrap:anywhere;line-height:1.4}.goal li{gap:10px}td code{white-space:normal;overflow-wrap:anywhere}.cmd h3{overflow-wrap:anywhere}
 body:not([data-ep="1"]) .goal{display:block}#all-linux td{overflow-wrap:anywhere}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.cmds{grid-template-columns:minmax(0,1fr)}}
+/* short explanations */
+.tps{display:grid;grid-template-columns:1fr 1fr;gap:20px 34px;margin-top:22px}.tps>div{border-left:5px solid var(--or);padding-left:16px}.tps p{margin:4px 0 0;color:#dcd5c8}.why{display:none}
+@media(max-width:760px){.tps{grid-template-columns:1fr;gap:18px}.tps h3{font-size:29px}}
+/* one page when saved as PDF, also from a phone */
+@media print{.print,.print .w{padding:0!important}.sheet{padding:14px 18px!important}.sheet h2{font-size:34px}.sheet .note{font-size:20px}.why{display:block;margin:8px 0 0;columns:2;column-gap:22px;font:500 11.5px/1.38 Figtree,sans-serif}.why p{margin:0 0 6px;color:#000;break-inside:avoid}.why b{color:#c8330c}td{display:table-cell!important;padding:5px 6px!important;border-bottom:1px solid #bbb!important}td:first-child{font-size:17px!important}td code{font-size:12.5px!important}td:last-child{font-size:12.5px}.by{margin-top:10px}}
