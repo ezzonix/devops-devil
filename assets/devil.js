@@ -11,7 +11,8 @@ const SERIES=[
  {n:8,t:'IP and ports',d:'See what is listening and test it'},
  {n:9,t:'SSH keys',d:'Log in to a far away server, safely'},
  {n:10,t:'Go public',d:'Domain, firewall and reverse proxy'},
- {n:11,t:'Disk and logs',d:'Full disk, hidden files and live errors'}];
+ {n:11,t:'Disk and logs',d:'Full disk, hidden files and live errors'},
+ {n:12,t:'Bash and cron',d:'A script that restarts your server, every 5 minutes'}];
 // Leave a link empty and its box stays hidden.
 const LINKS=[
  ['TechBabe Codes','Instagram','https://www.instagram.com/techbabecodes','ig'],
