@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linux, Episode 13: Deploy an app | DevOps Devil</title><meta name="description" content="Free cheat sheet for DevOps Devil Episode 13: Deploy an app, with a terminal to practise in."><meta name="theme-color" content="#0b0b0b"><link rel="icon" href="../assets/mark.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Figtree:wght@500;700;800&family=Gochi+Hand&family=JetBrains+Mono:wght@500;700&display=swap"><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root=".." data-ep="13">
+<header class="w"><div class="top"><a href="../"><img src="../assets/mark.svg" alt=""><span class="hand">DEVOPS DEVIL</span></a><a class="note" href="#linux" style="color:var(--or)">Linux map</a></div>
+<div class="hero"><div><div class="topic"><span class="tux"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/linux/linux-original.svg" alt="Linux logo"></span><span><b>LINUX</b><i>DevOps Devil, Episode 13</i></span></div><h1>Deploy your first app</h1><p>Mini project, part 1. Put a small Python app on a Linux server, place Nginx in front of it and lock the rest with a firewall.</p><div class="row"><a class="btn" href="#practice">Practise here</a><a class="btn o" href="https://www.instagram.com/techbabecodes" target="_blank" rel="noopener">Watch the episode</a></div></div><img class="mk" src="../assets/mark.svg" alt="DevOps Devil logo"></div></header>
+<main>
+<style>main{display:flex;flex-direction:column}#build{order:-1}#cmds pre{white-space:pre-wrap;overflow-wrap:anywhere}#undo h2+p,#build .map{margin-top:18px}#undo .term+h2{margin-top:46px}#fix h2{margin-bottom:18px}.map{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}.map div{flex:1 1 150px;border:3px solid #f7f3ea;border-radius:12px;padding:16px 14px}.map div.o{border-color:#ff4a1c;background:#3a1c12}.map div.g{border-color:#33d17a}.map b{display:block;font:400 30px/1.1 "Caveat Brush",cursive}.map i{font:700 15px/1.6 "JetBrains Mono",monospace;font-style:normal;color:#ff4a1c}.map p{margin:6px 0 0;font-size:16px}.stg{grid-column:1/-1;margin-top:18px}.stg h3{font:400 34px/1.1 "Caveat Brush",cursive;color:#ff4a1c;margin:0}.chk{grid-column:1/-1;border-left:4px solid #33d17a;padding:4px 0 4px 16px}.chk p{margin:0 0 6px}.chk code,.fix code{font:700 14px/1.5 "JetBrains Mono",monospace;color:#33d17a;overflow-wrap:anywhere}.fix{border-top:2px dashed #4a4642;padding:16px 0}.fix h3{margin:0 0 4px;font:400 28px/1.1 "Caveat Brush",cursive}.fix p{margin:0 0 6px}#script pre,#undo pre{white-space:pre-wrap;font-size:clamp(10.6px,2.95vw,16px)}.sm{font:700 14px Figtree,sans-serif;background:#454545;color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-left:8px}@media print{#build,#script,#fix,#undo{display:none!important}}</style><section id="build"><div class="w"><h2>What you build</h2><div class="map"><div><b>Visitor</b><i>browser</i><p>Opens the IP of your server.</p></div><div class="o"><b>UFW</b><i>22 and 80 open</i><p>The wall. Everything else is closed.</p></div><div class="g"><b>Nginx</b><i>port 80</i><p>Takes every visitor and passes them on.</p></div><div class="g"><b>Your app</b><i>127.0.0.1:3000</i><p>Python, run by appuser. Nobody outside reaches it directly.</p></div></div><p>You need: a practice server with Ubuntu and a user that can use sudo. About 15 minutes.</p></div></section>
+<style>#files .term{margin-bottom:34px}#files pre{white-space:pre-wrap;font-size:clamp(10.6px,2.95vw,17px)}pre,code,.log,.in input{font-variant-ligatures:none!important;font-feature-settings:"calt" 0,"liga" 0!important}.pf{display:none}@media print{.pf{display:block;margin:16px 0}.pf b{display:block;margin:10px 0 4px}.pf pre{white-space:pre-wrap;font:600 12.5px/1.5 "JetBrains Mono",monospace;color:#111;background:#f3efe6;border:1px solid #bbb;padding:10px 14px;margin:0}}</style><section id="files"><div class="w"><h2>1. The app service</h2><p>This file tells Linux to run the app as appuser and to start it again if it stops. You paste it in step 5.</p><div class="term"><div class="bar"><span>demo-app.service</span><button data-copy="[Unit]&#10;Description=My first app&#10;&#10;[Service]&#10;User=appuser&#10;WorkingDirectory=/opt/demo-app&#10;ExecStart=/usr/bin/python3 -m http.server 3000 --bind 127.0.0.1&#10;Restart=on-failure&#10;&#10;[Install]&#10;WantedBy=multi-user.target">Copy</button></div><pre>[Unit]
+Description=My first app
+
+[Service]
+User=appuser
+WorkingDirectory=/opt/demo-app
+ExecStart=/usr/bin/python3 -m http.server 3000 --bind 127.0.0.1
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre></div><h2>2. The Nginx config</h2><p>Nginx takes visitors on port 80 and passes them to the app on port 3000. You paste it in step 8.</p><div class="term"><div class="bar"><span>demo-app</span><button data-copy="server {&#10;    listen 80;&#10;    server_name _;&#10;&#10;    location / {&#10;        proxy_pass http://127.0.0.1:3000;&#10;        proxy_set_header Host $host;&#10;        proxy_set_header X-Real-IP $remote_addr;&#10;    }&#10;}">Copy</button></div><pre>server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}</pre></div><p><b>Before you start:</b> install Nginx with sudo apt install nginx. On a cloud server also allow port 80 in the firewall of your provider. SSH on another port than 22? Allow that port before step 15. The small Python server is for learning, real apps use a proper app server.</p></div></section>
+<section id="commands"><div class="w"><h2>The commands</h2><p>New to the terminal? <a href="../episode-01/">Episode 1 shows how to open it.</a></p><div class="cmds" id="cmds"></div></div></section>
+<style>.cmd pre{white-space:pre;overflow-x:auto}</style><section id="practice"><div class="w"><h2>Try them right now</h2><p>Nothing to install. Type all 16 and earn your horns. This is a practice terminal, so you cannot break anything.</p>
+<div class="play" id="play"><div class="term"><div class="bar"><span>devil@linux: ~</span><button id="reset">Start again</button></div><div class="log" id="log" aria-live="polite"></div><form class="in" id="form"><span><span class="u">devil@linux</span>:<span class="p">~</span>$</span><input id="inp" aria-label="Type a command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="help"></form></div>
+<aside><svg class="fig" viewBox="0 0 160 220" fill="none" stroke="#f7f3ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="hn" stroke="#ff4a1c" fill="#ff4a1c"><path d="M58 42C50 32 48 22 50 12C60 16 68 24 71 35Z"/><path d="M102 42C110 32 112 22 110 12C100 16 92 24 89 35Z"/></g><path d="M80 34C98 33 109 46 108 62C107 79 95 89 79 88C62 87 52 76 53 60C54 45 64 35 80 34ZM80 89C81 110 79 130 80 148M80 148C74 168 66 188 58 206M80 148C88 168 96 187 104 205M80 106C66 104 50 96 38 80M80 106C96 104 110 95 122 79"/><circle cx="70" cy="60" r="2.500" fill="#f7f3ea"/><circle cx="91" cy="60" r="2.500" fill="#f7f3ea"/></svg><div class="note" id="msg" role="status">0 of 16 done</div><ul class="goal" id="goal"></ul></aside></div></div></section>
+<section class="print" id="sheet"><div class="w"><div class="sheet"><h2><span class="tux s"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/linux/linux-original.svg" alt=""></span>Linux cheat sheet</h2><p class="note">Episode 13: Deploy an app</p><table><tbody id="tab"></tbody></table><style>@media print{.pf{display:grid!important;grid-template-columns:1fr 1fr;gap:16px}.pf pre{font-size:10px!important}}</style><div class="pf"><div><b>demo-app.service</b><pre>[Unit]
+Description=My first app
+
+[Service]
+User=appuser
+WorkingDirectory=/opt/demo-app
+ExecStart=/usr/bin/python3 -m http.server 3000 --bind 127.0.0.1
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</pre></div><div><b>demo-app</b><pre>server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}</pre></div></div><p class="by"><img src="../assets/mark.svg" alt=""> DevOps Devil by @techbabecodes</p><div class="row"><button class="btn" id="all">Copy all</button><button class="btn o" data-print>Save as PDF</button></div></div></div></section>
+<section id="fix"><div class="w"><h2>It does not work?</h2><div class="fix"><h3>502 Bad Gateway</h3><p>Nginx works, the app does not. Read why it stopped.</p><code>journalctl -u demo-app -n 20 --no-pager</code><button class="sm" data-copy="journalctl -u demo-app -n 20 --no-pager">Copy</button></div><div class="fix"><h3>Still “Welcome to nginx!”</h3><p>The default site is still on, or Nginx was not reloaded.</p><code>sudo rm /etc/nginx/sites-enabled/default &amp;&amp; sudo systemctl reload nginx</code><button class="sm" data-copy="sudo rm /etc/nginx/sites-enabled/default &amp;&amp; sudo systemctl reload nginx">Copy</button></div><div class="fix"><h3>Address already in use</h3><p>Another app already sits on the port. Find it.</p><code>sudo ss -tulpn | grep -E &#x27;:(80|3000) &#x27;</code><button class="sm" data-copy="sudo ss -tulpn | grep -E &#x27;:(80|3000) &#x27;">Copy</button></div><div class="fix"><h3>curl works, the browser does not</h3><p>Your cloud provider blocks port 80. Allow HTTP in its firewall (on AWS: Security Group). Type http://, not https://.</p></div><div class="fix"><h3>sudo: nginx: command not found</h3><p>Nginx is not installed yet.</p><code>sudo apt install nginx</code><button class="sm" data-copy="sudo apt install nginx">Copy</button></div></div></section>
+<section id="script"><div class="w"><h2>The whole project in one script</h2><p>Do it by hand once, so you understand it. Then run this on a fresh practice server. Save it as deploy.sh and start it with <b>sudo bash deploy.sh</b>.</p><div class="term"><div class="bar"><span>deploy.sh</span><button data-copy="#!/bin/bash&#10;# DevOps Devil, Episode 13: puts a small app live on Ubuntu.&#10;# Run it with: sudo bash deploy.sh&#10;# SSH on another port than 22? Allow that port in UFW first.&#10;set -e&#10;if [ &quot;$(id -u)&quot; != 0 ]; then echo &quot;Run it with sudo&quot;; exit 1; fi&#10;&#10;echo &quot;1. Tools&quot;&#10;apt-get update&#10;apt-get install -y nginx python3 curl ufw&#10;&#10;echo &quot;2. App user and folder&quot;&#10;id appuser &gt;/dev/null 2&gt;&amp;1 || useradd -m -s /bin/bash appuser&#10;mkdir -p /opt/demo-app&#10;echo &quot;Hello from my Linux server!&quot; &gt; /opt/demo-app/index.html&#10;chown -R appuser:appuser /opt/demo-app&#10;&#10;echo &quot;3. App service on port 3000&quot;&#10;cat &gt; /etc/systemd/system/demo-app.service &lt;&lt;&#x27;EOF&#x27;&#10;[Unit]&#10;Description=My first app&#10;&#10;[Service]&#10;User=appuser&#10;WorkingDirectory=/opt/demo-app&#10;ExecStart=/usr/bin/python3 -m http.server 3000 --bind 127.0.0.1&#10;Restart=on-failure&#10;&#10;[Install]&#10;WantedBy=multi-user.target&#10;EOF&#10;systemctl daemon-reload&#10;systemctl enable demo-app&#10;systemctl restart demo-app&#10;&#10;echo &quot;4. Nginx on port 80&quot;&#10;cat &gt; /etc/nginx/sites-available/demo-app &lt;&lt;&#x27;EOF&#x27;&#10;server {&#10;    listen 80;&#10;    server_name _;&#10;&#10;    location / {&#10;        proxy_pass http://127.0.0.1:3000;&#10;        proxy_set_header Host $host;&#10;        proxy_set_header X-Real-IP $remote_addr;&#10;    }&#10;}&#10;EOF&#10;ln -sf /etc/nginx/sites-available/demo-app /etc/nginx/sites-enabled/demo-app&#10;rm -f /etc/nginx/sites-enabled/default&#10;nginx -t&#10;systemctl reload nginx&#10;&#10;echo &quot;5. Firewall&quot;&#10;ufw allow OpenSSH&#10;ufw allow 80/tcp&#10;ufw --force enable&#10;&#10;echo &quot;6. Check&quot;&#10;sleep 1&#10;curl -i http://localhost">Copy</button></div><pre>#!/bin/bash
+# DevOps Devil, Episode 13: puts a small app live on Ubuntu.
+# Run it with: sudo bash deploy.sh
+# SSH on another port than 22? Allow that port in UFW first.
+set -e
+if [ &quot;$(id -u)&quot; != 0 ]; then echo &quot;Run it with sudo&quot;; exit 1; fi
+
+echo &quot;1. Tools&quot;
+apt-get update
+apt-get install -y nginx python3 curl ufw
+
+echo &quot;2. App user and folder&quot;
+id appuser &gt;/dev/null 2&gt;&amp;1 || useradd -m -s /bin/bash appuser
+mkdir -p /opt/demo-app
+echo &quot;Hello from my Linux server!&quot; &gt; /opt/demo-app/index.html
+chown -R appuser:appuser /opt/demo-app
+
+echo &quot;3. App service on port 3000&quot;
+cat &gt; /etc/systemd/system/demo-app.service &lt;&lt;&#x27;EOF&#x27;
+[Unit]
+Description=My first app
+
+[Service]
+User=appuser
+WorkingDirectory=/opt/demo-app
+ExecStart=/usr/bin/python3 -m http.server 3000 --bind 127.0.0.1
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable demo-app
+systemctl restart demo-app
+
+echo &quot;4. Nginx on port 80&quot;
+cat &gt; /etc/nginx/sites-available/demo-app &lt;&lt;&#x27;EOF&#x27;
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+EOF
+ln -sf /etc/nginx/sites-available/demo-app /etc/nginx/sites-enabled/demo-app
+rm -f /etc/nginx/sites-enabled/default
+nginx -t
+systemctl reload nginx
+
+echo &quot;5. Firewall&quot;
+ufw allow OpenSSH
+ufw allow 80/tcp
+ufw --force enable
+
+echo &quot;6. Check&quot;
+sleep 1
+curl -i http://localhost</pre></div><p><b>Read it before you run it.</b> It switches the firewall on. If your SSH uses another port than 22, allow that port first or you lock yourself out.</p></div></section>
+<section id="undo"><div class="w"><h2>Undo everything</h2><p>Removes the app again. Nginx and the firewall stay.</p><div class="term"><div class="bar"><span>Terminal</span><button data-copy="sudo systemctl disable --now demo-app&#10;sudo rm /etc/systemd/system/demo-app.service&#10;sudo systemctl daemon-reload&#10;sudo rm /etc/nginx/sites-enabled/demo-app&#10;sudo rm /etc/nginx/sites-available/demo-app&#10;sudo ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/&#10;sudo systemctl reload nginx&#10;sudo userdel -r appuser&#10;sudo rm -r /opt/demo-app">Copy</button></div><pre>sudo systemctl disable --now demo-app
+sudo rm /etc/systemd/system/demo-app.service
+sudo systemctl daemon-reload
+sudo rm /etc/nginx/sites-enabled/demo-app
+sudo rm /etc/nginx/sites-available/demo-app
+sudo ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/
+sudo systemctl reload nginx
+sudo userdel -r appuser
+sudo rm -r /opt/demo-app</pre></div><h2>Put it on your resume</h2><p>Only after you did it yourself:</p><div class="term"><div class="bar"><span>Projects</span><button data-copy="Deployed a Python web app on an Ubuntu server: non-root app user, systemd service with automatic restart, Nginx reverse proxy, and a UFW firewall that only allows SSH and HTTP.">Copy</button></div><pre>Deployed a Python web app on an Ubuntu server: non-root app user, systemd service with automatic restart, Nginx reverse proxy, and a UFW firewall that only allows SSH and HTTP.</pre></div></div></section>
+<section id="linux"><div class="w"><h2><span class="tux s"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/linux/linux-original.svg" alt=""></span>The Linux map</h2><p>Linux comes first, one small piece at a time.</p><ol class="flow" id="flow"></ol></div></section>
+</main>
+<footer><div class="w"><img src="../assets/mark.svg" alt=""><h2>Follow for Part 2</h2><nav class="soc" id="soc" aria-label="Social links"></nav><a class="btn" href="https://www.instagram.com/channel/AbYxDSff_Nw7kQOi/" target="_blank" rel="noopener">Join the DevOps Devil channel</a><p>DevOps Devil is free. Made by TechBabe Codes.</p></div></footer>
+<script src="../assets/devil.js"></script><script src="data.js"></script><script src="../assets/lesson.js"></script><script>(S=>{const a=[...document.querySelectorAll("#cmds .cmd")];S.forEach(([n,t],i)=>{const d=document.createElement("div");d.className="stg";d.innerHTML="<h3>"+t+"</h3>";a[n-1].before(d);if(i){const [,,c,m]=S[i-1],k=document.createElement("div");k.className="chk";k.innerHTML="<p><b>Check:</b> "+m+"</p><code></code><button class=sm>Copy</button>";k.querySelector("code").textContent=c;k.querySelector("button").onclick=e=>copy(c,e.target);d.before(k)}})})([[1, "Stage 1: user and folder", "ls -l /opt/demo-app", "You should see index.html, owned by appuser."], [5, "Stage 2: run the app", "curl http://127.0.0.1:3000", "You should see Hello from my Linux server!"], [8, "Stage 3: Nginx in front", "curl http://localhost", "The same text, now through port 80."], [13, "Stage 4: lock the server", "sudo ufw status", "You should see only OpenSSH and 80/tcp."], [16, "Stage 5: the final check", "", ""]])</script></body></html>
