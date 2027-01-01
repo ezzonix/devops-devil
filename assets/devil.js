@@ -1,6 +1,7 @@
-// The whole series lives here. New episode: set live:true and add its folder.
+// The whole series lives here. New episode: add its folder, then set live:true and cmds here.
+// The map, the all-Linux sheet and the back/next buttons update by themselves.
 const SERIES=[
- {n:1,t:'First 6 commands',d:'whoami, pwd, ls -a, hostname, date, uname -a',live:true},
+ {n:1,t:'First 6 commands',d:'whoami, pwd, ls -a, hostname, date, uname -a',live:true,cmds:[['whoami','The user you are logged in as'],['pwd','The folder you are in'],['ls -a','All files, even the hidden ones'],['hostname','The name of the machine'],['date','Date, time and time zone'],['uname -a','Linux kernel and processor type']]},
  {n:2,t:'Folder map',d:'/etc, /var/log, /home, /bin, /tmp and paths'},
  {n:3,t:'File commands',d:'Create, copy, move, read and delete files'},
  {n:4,t:'Logs and pipes',d:'Find the one error in a giant log'},
@@ -25,3 +26,12 @@ $$('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy,b));
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
 if($('.tabs')){const u=navigator.userAgent,k=/Macintosh/.test(u)?'mac':/Linux|X11/.test(u)&&!/Android/.test(u)?'lin':'win';$(`[data-p=${k}]`).click()}
 $$('[data-print]').forEach(b=>b.onclick=()=>print());
+if(here){const l=document.createElement('link');l.rel='stylesheet';l.href=`${root}/assets/sheet.css`;document.head.append(l)}
+const page=e=>`${root}/episode-${String(e.n).padStart(2,'0')}/`;
+// bottom of every episode page: previous, all of Linux, next
+if(here){const step=(n,back)=>{const e=SERIES[n-1];if(!e)return'';const t=back?`\u2190 Episode ${n}`:`Episode ${n} \u2192`;return e.live?`<a class="btn o" href="${page(e)}">${t}</a>`:`<span class="btn o soon">${t} soon</span>`};
+ const s=document.createElement('section');s.innerHTML=`<div class="w"><nav class="row step" aria-label="Episodes">${step(here-1,true)}<a class="btn" href="${root}/linux/">All Linux cheat sheet</a>${step(here+1)}</nav></div>`;$('main').append(s)}
+// linux/ : one closed line per episode, tap to open
+if($('#all-linux')){$('#all-linux').innerHTML=SERIES.map(e=>e.live?`<details ${e.n===1?'open':''}><summary><b>Episode ${e.n}</b><span>${e.t}</span></summary><table><tbody>${e.cmds.map(c=>`<tr><td><code>${c[0]}</code></td><td>${c[1]}</td></tr>`).join('')}</tbody></table><div class="row"><button class="btn o" data-ep-copy="${e.n}">Copy</button><a class="btn" href="${page(e)}">Open Episode ${e.n}</a></div></details>`:`<div class="off"><b>Episode ${e.n}</b><span>${e.t}</span><i>soon</i></div>`).join('');
+ $$('[data-ep-copy]').forEach(b=>b.onclick=()=>copy(SERIES[b.dataset.epCopy-1].cmds.map(c=>`${c[0].padEnd(10)} # ${c[1]}`).join('\n'),b));
+ addEventListener('beforeprint',()=>$$('details').forEach(d=>d.open=true))}

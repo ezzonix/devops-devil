@@ -1,0 +1,8 @@
+/* the all-Linux sheet: one line per episode */
+#all-linux{margin-top:16px}#all-linux details,#all-linux .off{border-bottom:2px solid #2b2825}
+#all-linux summary,#all-linux .off{display:flex;align-items:center;gap:14px;padding:14px 4px}#all-linux summary{cursor:pointer;list-style:none}#all-linux summary::-webkit-details-marker{display:none}#all-linux summary:before{content:"\25B8";color:var(--or);width:16px}#all-linux [open] summary:before{content:"\25BE"}
+#all-linux b{font:400 28px/1 "Caveat Brush",cursive;white-space:nowrap}#all-linux .off{color:var(--dim);padding-left:34px}#all-linux .off i{margin-left:auto;font:400 21px/1 "Gochi Hand",cursive}
+#all-linux table{margin:0 0 4px}#all-linux td:first-child{width:200px}#all-linux .row{margin:12px 0 18px}
+@media(max-width:760px){#all-linux summary,#all-linux .off{gap:10px}#all-linux b{font-size:25px}#all-linux td:first-child{width:auto;padding-top:12px}}
+@media print{#all-linux .off,#all-linux .row{display:none}#all-linux details{border-color:#bbb}}
+.step .soon{opacity:.45}
