@@ -13,7 +13,7 @@ const SERIES=[
  {n:10,t:'Go public',d:'Domain, firewall and reverse proxy'},
  {n:11,t:'Disk and logs',d:'Full disk, hidden files and live errors'},
  {n:12,t:'Bash and cron',d:'A script that restarts your server, every 5 minutes'},
- {n:13,t:'Deploy an app',d:'Mini project, part 1: app, Nginx and firewall'}];
+ {n:13,t:'Deploy an app',d:'Mini project: app, Nginx, firewall and auto restart'}];
 // Leave a link empty and its box stays hidden.
 const LINKS=[
  ['TechBabe Codes','Instagram','https://www.instagram.com/techbabecodes','ig'],

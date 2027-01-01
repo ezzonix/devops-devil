@@ -5,4 +5,8 @@ topics([["Deploy", "Put your app on a server so other people can open it."],
  ["Nginx in front", "Takes visitors on port 80 and passes them to your app. This is a reverse proxy."],
  ["Default site", "The page Nginx shows after install. Remove its link or it hides your app."],
  ["UFW", "The firewall. Everything is closed except the doors you allow."],
- ["200 OK", "The app answered and all is well."]]);
+ ["200 OK", "The app answered and all is well."],
+ ["502 Bad Gateway", "Nginx works, but the app behind it does not answer."],
+ ["oom-kill", "The memory was full, so Linux stopped a program to save the server."],
+ ["Logs", "The diary of the app and of Nginx. The real reason is written there."],
+ ["Guard script", "Checks the app every 5 minutes, restarts it and writes it down."]]);
